@@ -1,0 +1,78 @@
+name: Build Game Setup Installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Setup
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build Windows Setup installer
+        run: npm run desktop:build:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Package Windows Setup zip for website upload
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release/_pkg | Out-Null
+          Copy-Item release/FunctionIT-Setup-*.exe release/_pkg/
+          @"
+          FunctionIT v1.0.0 - Windows Game Setup
+
+          1. Double-click FunctionIT-Setup-1.0.0.exe
+          2. Choose your install folder & Desktop shortcut in the Setup wizard
+          3. Launch FunctionIT and play offline!
+
+          All progress saves locally on your PC in %APPDATA%\FunctionIT\save.json.
+          "@ | Set-Content release/_pkg/INSTALL.txt
+          Compress-Archive -Path release/_pkg/* -DestinationPath release/FunctionIT-1.0.0-Windows-Setup.zip -Force
+          Remove-Item -Recurse -Force release/_pkg
+
+      - name: Upload Windows Setup artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FunctionIT-Windows
+          path: |
+            release/FunctionIT-Setup-*.exe
+            release/FunctionIT-Portable-*.exe
+            release/FunctionIT-1.0.0-Windows-Setup.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows Setup
+        uses: actions/download-artifact@v4
+        with:
+          name: FunctionIT-Windows
+          path: installers
+
+      - name: Attach Setup zip and EXEs to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            installers/*.exe
+            installers/*.zip
