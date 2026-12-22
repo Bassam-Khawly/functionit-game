@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FunctionIT — Official Teaser</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: #020306;
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 35%, #0c1220 0%, #020306 72%);
+    }
+    .header {
+      width: min(100%, 1120px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+    .header strong { color: #f8fafc; letter-spacing: 0.14em; font-weight: 700; }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f59e0b;
+      margin-right: 8px;
+      vertical-align: middle;
+      box-shadow: 0 0 10px #f59e0b;
+    }
+    .stage {
+      position: relative;
+      width: min(100%, 1120px);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1px solid #1b2434;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.96);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+    .start-veil {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: radial-gradient(circle at 50% 50%, rgba(12, 17, 28, 0.68), rgba(2, 3, 6, 0.96));
+      cursor: pointer;
+      transition: opacity 0.35s ease;
+    }
+    .start-veil.hidden { opacity: 0; pointer-events: none; }
+    .play-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 158, 11, 0.68);
+      background: rgba(8, 12, 22, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 48px rgba(245, 158, 11, 0.2);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .start-veil:hover .play-ring {
+      transform: scale(1.07);
+      border-color: rgba(251, 191, 36, 0.98);
+    }
+    .play-tri {
+      width: 0;
+      height: 0;
+      margin-left: 5px;
+      border-left: 19px solid #fbbf24;
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+    }
+    .start-veil .veil-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+    }
+    .start-veil .veil-sub {
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .controls {
+      width: min(100%, 1120px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #1b2434;
+      background: rgba(9, 13, 22, 0.95);
+    }
+    button {
+      border: 1px solid #283244;
+      background: #121826;
+      color: #e2e8f0;
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    button:hover { border-color: #64748b; color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: #d97706; border-color: #f59e0b; color: #05070c; }
+    button.primary:hover { background: #f59e0b; }
+    .scrub-wrap {
+      flex: 1;
+      min-width: 150px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: #d97706;
+      cursor: pointer;
+      height: 4px;
+    }
+    .time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      min-width: 84px;
+      text-align: right;
+    }
+    .status {
+      width: min(100%, 1120px);
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .status a { color: #fbbf24; text-decoration: none; }
+    .status a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div><span class="dot"></span><strong>FunctionIT</strong> &nbsp;—&nbsp; Official Teaser</div>
+    <div>35s &nbsp;·&nbsp; 1280 × 720 &nbsp;·&nbsp; Sound On</div>
+  </div>
+
+  <div class="stage">
+    <canvas id="screen" width="1280" height="720"></canvas>
+    <div id="startVeil" class="start-veil">
+      <div class="play-ring"><div class="play-tri"></div></div>
+      <div class="veil-title">FunctionIT</div>
+      <div class="veil-sub">Click to Play Teaser With Sound</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btnPlay" class="primary">Play</button>
+    <button id="btnRestart">Restart</button>
+    <button id="btnMute">Mute</button>
+    <div class="scrub-wrap">
+      <input id="scrub" type="range" min="0" max="35" step="0.02" value="0" />
+      <div id="timeLabel" class="time">00.0 / 35.0</div>
+    </div>
+    <button id="btnRecord">Download Video (.webm)</button>
+    <button id="btnSaveHtml">Download HTML</button>
+  </div>
+
+  <div class="status">
+    <span id="statusText">Tip: Turn up your volume for the best experience.</span>
+    <a href="/">← Back to Game</a>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const W = 1280;
+    const H = 720;
+    const DURATION = 35.0;
+
+    const canvas = document.getElementById('screen');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    const btnPlay = document.getElementById('btnPlay');
+    const btnRestart = document.getElementById('btnRestart');
+    const btnMute = document.getElementById('btnMute');
+    const btnRecord = document.getElementById('btnRecord');
+    const btnSaveHtml = document.getElementById('btnSaveHtml');
+    const scrub = document.getElementById('scrub');
+    const timeLabel = document.getElementById('timeLabel');
+    const statusText = document.getElementById('statusText');
+    const startVeil = document.getElementById('startVeil');
+
+    // ---------------- Math & Noise Helpers ----------------
+    function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function smooth(t) { const x = clamp(t); return x * x * (3 - 2 * x); }
+    function easeOutCubic(t) { return 1 - Math.pow(1 - clamp(t), 3); }
+    function easeInQuad(t) { const x = clamp(t); return x * x; }
+    function hash(n) {
+      const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+      return s - Math.floor(s);
+    }
+    function seg(t, a, b) { return clamp((t - a) / (b - a)); }
+    function bell(t, a, peak, b) {
+      if (t <= a || t >= b) return 0;
+      if (t < peak) return smooth((t - a) / (peak - a));
+      return smooth(1 - (t - peak) / (b - peak));
+    }
+
+    // ---------------- Authentic FunctionIT Pixel Sprites ----------------
+    const HERO_SPRITE = [
+      '.....BBBBBB.....',
+      '....BBBBBBBB....',
+      '....BSSSSSSB....',
+      '....BDDDDDDB....',
+      '....BDCCCCDB....',
+      '....BDDDDDDB....',
+      '...CCBBBBBBCC...',
+      '..CCBBBBBBBBCC..',
+      '..CCBBAAAABBCC..',
+      '..SSBBBBBBBBSS..',
+      '...BBBBBBBBBB...',
+      '...BBB....BBB...',
+      '...DDD....DDD...',
+      '..DDDD....DDDD..',
+      '................',
+      '................',
+    ];
+    const HERO_PAL = {
+      B: '#2563eb', C: '#1d4ed8', S: '#fde68a', D: '#0f172a', A: '#f59e0b',
+    };
+
+    const ENEMY_SPRITES = {
+      goblin: {
+        m: [
+          '..OO........OO..',
+          '.OGGO.OOOO.OGGO.',
+          '.OGGOGGLLGGOGGO.',
+          '..OOGGLLLLGGOO..',
+          '...OGGRGGGRGO...',
+          '...OGGGKKGGGO...',
+          '..OOOGGGGGGOOO..',
+          '.OLLLBBBBBBLLLO.',
+          '.OGLLBBAABBLLGO.',
+          '.OGLLDDDDDDLLGO.',
+          '..OOLLLLLLLLOO..',
+          '...OLLOOOOLLO...',
+          '...ODDO..ODDO...',
+          '..ODDDO..ODDDO..',
+          '..OOOO....OOOO..',
+          '................',
+        ],
+        p: { O: '#020617', G: '#365314', L: '#4d7c0f', R: '#ef4444', K: '#020617', B: '#451a03', A: '#d97706', D: '#1c1917' },
+      },
+      skeleton: {
+        m: [
+          '.....OOOOOO.....',
+          '....OLWWWWLO....',
+          '...OWWRWWRWWO...',
+          '...OWWWWWWWWO...',
+          '....OWWKKWWO....',
+          '...OOOWWWWOOB...',
+          '..OWW.OWWO.OWO..',
+          '.OWW..OKKO..OWO.',
+          '.OW...OWWO...OB.',
+          '..O..OWWWWO..OB.',
+          '.....OWOOWO...O.',
+          '.....OWOOWO.....',
+          '....ODDOODDO....',
+          '...ODDDOODDDO...',
+          '...OOOO..OOOO...',
+          '................',
+        ],
+        p: { O: '#020617', W: '#cbd5e1', L: '#f1f5f9', K: '#020617', R: '#f43f5e', D: '#475569', B: '#78350f' },
+      },
+      shadow_knight: {
+        m: [
+          '..OO........OO..',
+          '.OPPO.OOOO.OPPO.',
+          '..OPPOPPPPOPPO..',
+          '...OPPRPPPRPO...',
+          '...OPPPDDPPPO...',
+          '..OOPPPPPPPPOO..',
+          '.OPPPDDDDDDPPPO.',
+          '.OPPPDDAAADPPPO.',
+          '.OPPDODDDODDPPO.',
+          '..OODDDDDDDDOO..',
+          '...ODDOOOODDO...',
+          '...OPPO..OPPO...',
+          '..OPPPO..OPPPO..',
+          '..OOOO....OOOO..',
+          '................',
+          '................',
+        ],
+        p: { O: '#020617', P: '#312e81', R: '#fb7185', D: '#1e1b4b', A: '#f59e0b' },
+      },
+      mech_warden: {
+        m: [
+          '..OOO......OOO..',
+          '.ORRROOOOOORRRO.',
+          '.ORRRDDDDDDRRRO.',
+          '..ORDDWWWWDDRO..',
+          '..ORDWRRRRWDRO..',
+          '..ODDDDDDDDDDO..',
+          '.ODDDAAAAAADDDO.',
+          '.ODDAAYYYYAADDO.',
+          '.ODDDAAAAAADDDO.',
+          '..ODDDDDDDDDDO..',
+          '..ODDOOOOOODDO..',
+          '..ORRRO..ORRRO..',
+          '.ORRRRO..ORRRRO.',
+          '.OOOOOO..OOOOOO.',
+          '................',
+          '................',
+        ],
+        p: { O: '#020617', R: '#991b1b', D: '#1e293b', W: '#e2e8f0', A: '#f59e0b', Y: '#fde047' },
+      },
+    };
+
+    function drawSprite(targetCtx, matrix, palette, x, y, cell, options = {}) {
+      const { silhouette = 0, silColor = '#02040a', flipX = false, eyeGlow = 0, alpha = 1 } = options;
+      targetCtx.save();
+      targetCtx.globalAlpha = alpha;
+      const w = 16 * cell;
+      const h = 16 * cell;
+      const ox = Math.round(x - w / 2);
+      const oy = Math.round(y - h / 2);
+
+      for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (!ch || ch === '.') continue;
+          const dc = flipX ? (15 - c) : c;
+          const px = ox + dc * cell;
+          const py = oy + r * cell;
+          const isEye = ch === 'R';
+          if (silhouette >= 0.99 && !isEye) {
+            targetCtx.fillStyle = silColor;
+          } else {
+            targetCtx.fillStyle = palette[ch] || '#fff';
+          }
+          targetCtx.fillRect(px, py, cell, cell);
+          if (silhouette > 0 && silhouette < 0.99 && !isEye) {
+            targetCtx.save();
+            targetCtx.globalAlpha = alpha * silhouette;
+            targetCtx.fillStyle = silColor;
+            targetCtx.fillRect(px, py, cell, cell);
+            targetCtx.restore();
+          }
+          if (isEye && eyeGlow > 0) {
+            targetCtx.save();
+            targetCtx.globalAlpha = alpha * eyeGlow;
+            targetCtx.fillStyle = '#ff2a4b';
+            targetCtx.shadowColor = '#ff1f40';
+            targetCtx.shadowBlur = cell * 3.5;
+            targetCtx.fillRect(px, py, cell, cell);
+            targetCtx.restore();
+          }
+        }
+      }
+      targetCtx.restore();
+    }
+
+    // ---------------- Precomputed Rain Streaks & Dust ----------------
+    const RAIN = Array.from({ length: 145 }, (_, i) => ({
+      x: hash(i * 1.13 + 7),
+      y: hash(i * 2.41 + 19),
+      len: 16 + hash(i * 3.77) * 30,
+      speed: 1.15 + hash(i * 5.03) * 0.95,
+      alpha: 0.08 + hash(i * 7.29) * 0.16,
+    }));
+
+    const DUST = Array.from({ length: 42 }, (_, i) => ({
+      x: hash(i * 4.19 + 3),
+      y: hash(i * 6.73 + 11),
+      r: 1 + hash(i * 8.11) * 1.8,
+      spd: 0.012 + hash(i * 2.91) * 0.025,
+    }));
+
+    // ---------------- Real 16x12 Arena Layout ----------------
+    const GRID_W = 16;
+    const GRID_H = 12;
+    const WALL_TILES = new Set([
+      // Left cover pillars
+      '2,2', '2,3', '2,8', '2,9',
+      // Right cover pillars
+      '13,2', '13,3', '13,8', '13,9',
+      // Top & bottom central barricades
+      '6,2', '7,2', '8,2', '9,2',
+      '6,9', '7,9', '8,9', '9,9',
+      // Mid cover blocks
+      '4,5', '4,6',
+      '11,5', '11,6',
+    ]);
+
+    // Enemy roster emerging cleanly in Act I
+    const ACT1_ENEMIES = [
+      { id: 'enemy[0]', type: 'shadow_knight', x: 12.2, y: 5.5, reveal: 5.8 },
+      { id: 'enemy[1]', type: 'skeleton',      x: 3.1,  y: 4.1, reveal: 6.7 },
+      { id: 'enemy[2]', type: 'goblin',        x: 10.6, y: 8.3, reveal: 7.4 },
+      { id: 'enemy[3]', type: 'goblin',        x: 5.2,  y: 2.0, reveal: 8.1 },
+      { id: 'enemy[4]', type: 'shadow_knight', x: 13.8, y: 4.0, reveal: 8.6 },
+      { id: 'enemy[5]', type: 'skeleton',      x: 2.1,  y: 7.4, reveal: 9.0 },
+      { id: 'enemy[6]', type: 'mech_warden',   x: 8.0,  y: 1.0, reveal: 9.4 },
+      { id: 'enemy[7]', type: 'goblin',        x: 11.7, y: 1.7, reveal: 9.7 },
+      { id: 'enemy[8]', type: 'shadow_knight', x: 4.6,  y: 10.2, reveal: 10.0 },
+      { id: 'enemy[9]', type: 'skeleton',      x: 14.0, y: 9.8, reveal: 10.25 },
+      { id: 'enemy[10]', type: 'goblin',       x: 9.9,  y: 10.5, reveal: 10.5 },
+    ];
+
+    // Real C++ lines in Act III — typed ONCE, cleanly, NEVER erased or retyped!
+    const CODE_LINES = [
+      { start: 15.05, cps: 22, text: 'string gun = bestGun();', tokens: [
+        ['kw', 'string '], ['var', 'gun '], ['op', '= '], ['fn', 'bestGun'], ['pu', '();'],
+      ]},
+      { start: 16.15, cps: 22, text: 'while (aliveCount() > 0) {', tokens: [
+        ['kw', 'while '], ['pu', '('], ['fn', 'aliveCount'], ['pu', '() '], ['op', '> '], ['num', '0'], ['pu', ') {'],
+      ]},
+      { start: 17.35, cps: 23, text: '  if (canSee(enemy[0])) {', tokens: [
+        ['kw', '  if '], ['pu', '('], ['fn', 'canSee'], ['pu', '('], ['en', 'enemy'], ['pu', '['], ['num', '0'], ['pu', '])) {'],
+      ]},
+      { start: 18.45, cps: 24, text: '    shoot(gun, enemy[0]);', tokens: [
+        ['fn', '    shoot'], ['pu', '('], ['var', 'gun'], ['pu', ', '], ['en', 'enemy'], ['pu', '['], ['num', '0'], ['pu', ']);'],
+      ]},
+      { start: 19.50, cps: 24, text: '  } else {', tokens: [
+        ['pu', '  } '], ['kw', 'else '], ['pu', '{'],
+      ]},
+      { start: 20.05, cps: 24, text: '    go(6, 5);', tokens: [
+        ['fn', '    go'], ['pu', '('], ['num', '6'], ['pu', ', '], ['num', '5'], ['pu', ');'],
+      ]},
+      { start: 20.65, cps: 28, text: '  }', tokens: [['pu', '  }']] },
+      { start: 20.85, cps: 28, text: '}', tokens: [['pu', '}']] },
+    ];
+
+    const TOK_COLOR = {
+      kw:  '#c084fc',
+      fn:  '#38bdf8',
+      var: '#f8fafc',
+      num: '#fbbf24',
+      str: '#4ade80',
+      en:  '#fb7185',
+      op:  '#94a3b8',
+      pu:  '#64748b',
+      cm:  '#64748b',
+    };
+
+    // ---------------- Audio Engine (Speakers + WebM Recording) ----------------
+    class TrailerAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.recDest = null;
+        this.rainGain = null;
+        this.droneGain = null;
+        this.droneFilter = null;
+        this.noiseBuf = null;
+        this.muted = false;
+        this.ready = false;
+        this.fired = new Set();
+        this.lastKeyTick = -1;
+      }
+
+      init() {
+        if (this.ready) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        this.ctx = ctx;
+
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 18;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.16;
+
+        const master = ctx.createGain();
+        master.gain.value = this.muted ? 0 : 0.86;
+        comp.connect(master);
+        master.connect(ctx.destination);
+
+        const recDest = ctx.createMediaStreamDestination();
+        master.connect(recDest);
+
+        this.master = master;
+        this.recDest = recDest;
+        this.bus = comp;
+
+        // Shared white/brown noise buffer (3s)
+        const len = ctx.sampleRate * 3;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        this.noiseBuf = buf;
+
+        // Continuous rain bed
+        const rainBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+        const rd = rainBuf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < rd.length; i++) {
+          const w = Math.random() * 2 - 1;
+          rd[i] = (last + 0.06 * w) / 1.06;
+          last = rd[i];
+          rd[i] *= 2.4;
+        }
+        const rainSrc = ctx.createBufferSource();
+        rainSrc.buffer = rainBuf;
+        rainSrc.loop = true;
+        const rainHp = ctx.createBiquadFilter();
+        rainHp.type = 'bandpass';
+        rainHp.frequency.value = 1700;
+        rainHp.Q.value = 0.5;
+        const rainGain = ctx.createGain();
+        rainGain.gain.value = 0.0;
+        rainSrc.connect(rainHp);
+        rainHp.connect(rainGain);
+        rainGain.connect(this.bus);
+        rainSrc.start();
+        this.rainGain = rainGain;
+
+        // Dark detuned D1 drone
+        const droneFilter = ctx.createBiquadFilter();
+        droneFilter.type = 'lowpass';
+        droneFilter.frequency.value = 160;
+        const droneGain = ctx.createGain();
+        droneGain.gain.value = 0.0;
+        droneFilter.connect(droneGain);
+        droneGain.connect(this.bus);
+
+        [36.71, 36.95, 55.0, 73.42].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          osc.type = idx < 2 ? 'sawtooth' : 'triangle';
+          osc.frequency.value = freq;
+          const g = ctx.createGain();
+          g.gain.value = idx < 2 ? 0.14 : 0.08;
+          osc.connect(g);
+          g.connect(droneFilter);
+          osc.start();
+        });
+        this.droneGain = droneGain;
+        this.droneFilter = droneFilter;
+
+        this.ready = true;
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(m ? 0 : 0.86, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      resetCues() {
+        this.fired.clear();
+        this.lastKeyTick = -1;
+      }
+
+      once(key, t, at, fn) {
+        if (t >= at && t < at + 0.18 && !this.fired.has(key)) {
+          this.fired.add(key);
+          fn();
+        }
+      }
+
+      // Update continuous beds & trigger frame-locked SFX
+      update(t, playing) {
+        if (!this.ready || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        if (!playing) {
+          this.rainGain.gain.setTargetAtTime(0, now, 0.06);
+          this.droneGain.gain.setTargetAtTime(0, now, 0.06);
+          return;
+        }
+
+        // Sudden dead silence before the final ambush & blast
+        const inBlackout = t >= 26.8 && t < 27.35;
+        const inOutro = t >= 29.85;
+
+        let rainTarget = 0.08;
+        if (t < 5.2) rainTarget = 0.11;
+        else if (t < 11.4) rainTarget = 0.09;
+        else if (t < 14.8) rainTarget = 0.04;
+        else if (t < 22.8) rainTarget = 0.06;
+        else if (t < 26.8) rainTarget = 0.07;
+        else if (inBlackout) rainTarget = 0.0;
+        else if (t < 29.85) rainTarget = 0.05;
+        else rainTarget = 0.06 * smooth(1 - seg(t, 33.0, 35.0));
+
+        let droneTarget = 0.18;
+        let droneHz = 140;
+        if (t < 5.2) { droneTarget = 0.18; droneHz = 130; }
+        else if (t < 11.4) { droneTarget = 0.28 + 0.16 * seg(t, 5.2, 11.4); droneHz = 160 + 180 * seg(t, 5.2, 11.4); }
+        else if (t < 14.8) { droneTarget = 0.34; droneHz = 210; }
+        else if (t < 22.8) { droneTarget = 0.24; droneHz = 190; }
+        else if (t < 26.8) { droneTarget = 0.36; droneHz = 260; }
+        else if (inBlackout) { droneTarget = 0.0; droneHz = 80; }
+        else if (t < 29.85) { droneTarget = 0.16; droneHz = 150; }
+        else if (inOutro) { droneTarget = 0.12 * (1 - seg(t, 31.8, 35.0)); droneHz = 115; }
+
+        this.rainGain.gain.setTargetAtTime(rainTarget, now, inBlackout ? 0.015 : 0.08);
+        this.droneGain.gain.setTargetAtTime(droneTarget, now, inBlackout ? 0.015 : 0.12);
+        this.droneFilter.frequency.setTargetAtTime(droneHz, now, 0.12);
+
+        // Cold open cues
+        this.once('thunder1', t, 2.85, () => this.thunder(0.32, 2.2));
+        this.once('stinger1', t, 3.05, () => this.dreadPing(0.16));
+
+        // Act I eye-opening heartbeats & soft radar blips
+        ACT1_ENEMIES.forEach((e, i) => {
+          this.once('eye_' + i, t, e.reveal, () => {
+            this.eyeBlip(i, 0.08 + i * 0.008);
+            if (i % 2 === 0 || i >= 7) this.heartbeat(0.38 + Math.min(0.28, i * 0.028));
+          });
+        });
+
+        // Act II Superhot-style rule slams
+        this.once('slam1', t, 11.4, () => this.subSlam(0.75, 58));
+        this.once('slam2', t, 12.4, () => this.subSlam(0.78, 52));
+        this.once('slam3', t, 13.4, () => { this.subSlam(0.84, 48); this.latchClick(0.3); });
+
+        // Act III keyboard ticks while typing code
+        if (t >= 15.05 && t < 21.15) {
+          for (const line of CODE_LINES) {
+            const dur = line.text.length / line.cps;
+            if (t >= line.start && t <= line.start + dur) {
+              const idx = Math.floor((t - line.start) * line.cps);
+              const ch = line.text[idx];
+              const keyId = line.start * 100 + idx;
+              if (ch && ch !== ' ' && keyId !== this.lastKeyTick) {
+                this.lastKeyTick = keyId;
+                this.keyClick(ch === ';' || ch === '{' || ch === '}');
+              }
+            }
+          }
+        }
+
+        // RUN button pulse & live arena execution
+        this.once('run_btn', t, 21.12, () => this.runChime());
+        this.once('ak1', t, 21.75, () => this.gunshot('rifle', 0.65));
+        this.once('ak2', t, 21.92, () => this.gunshot('rifle', 0.62));
+        this.once('ak3', t, 22.09, () => this.gunshot('rifle', 0.68));
+        this.once('ak4', t, 22.38, () => this.gunshot('rifle', 0.64));
+        this.once('ak5', t, 22.54, () => this.gunshot('rifle', 0.70));
+
+        // Act IV rapid weapon montage
+        this.once('sword_slash', t, 22.95, () => this.swordSlash());
+        this.once('deagle_shot', t, 23.85, () => this.gunshot('deagle', 0.85));
+        this.once('awm_shot', t, 24.75, () => this.gunshot('sniper', 0.96));
+        this.once('pump_back', t, 25.82, () => this.shotgunPump(0.88, false));
+        this.once('pump_fwd',  t, 26.22, () => this.shotgunPump(0.92, true));
+        this.once('shell_ping', t, 26.44, () => this.brassPing(0.32, 2600));
+
+        // Act V strobe reveals + final massive shotgun blast
+        this.once('strobe1', t, 27.38, () => this.strobeHit(0.55));
+        this.once('strobe2', t, 27.68, () => this.strobeHit(0.65));
+        this.once('strobe3', t, 27.98, () => this.strobeHit(0.75));
+        this.once('final_blast', t, 28.55, () => {
+          this.gunshot('shotgun_huge', 1.15);
+          this.thunder(0.55, 2.0);
+        });
+
+        // Outro piano & lantern chime
+        this.once('title_hit', t, 30.05, () => this.titleChord());
+      }
+
+      keyClick(heavy = false) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuf;
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = heavy ? 1700 : (2400 + Math.random() * 900);
+        f.Q.value = 3.2;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(heavy ? 0.11 : 0.065, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+        src.connect(f); f.connect(g); g.connect(this.bus);
+        src.start(t, Math.random() * 1.5, 0.03);
+      }
+
+      eyeBlip(idx, vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220 + idx * 14, t);
+        osc.frequency.exponentialRampToValueAtTime(110, t + 0.16);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g); g.connect(this.bus);
+        osc.start(t); osc.stop(t + 0.2);
+      }
+
+      heartbeat(vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const pulse = (dt, freq, v) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t + dt);
+          osc.frequency.exponentialRampToValueAtTime(28, t + dt + 0.14);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(v, t + dt);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.18);
+          osc.connect(g); g.connect(this.bus);
+          osc.start(t + dt); osc.stop(t + dt + 0.2);
+        };
+        pulse(0, 66, vol);
+        pulse(0.18, 56, vol * 0.65);
+      }
+
+      subSlam(vol, f0) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0 * 2.1, t);
+        osc.frequency.exponentialRampToValueAtTime(28, t + 0.26);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(g); g.connect(this.bus);
+        osc.start(t); osc.stop(t + 0.44);
+
+        // Short transient punch
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(900, t);
+        lp.frequency.exponentialRampToValueAtTime(120, t + 0.18);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(vol * 0.35, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        n.connect(lp); lp.connect(ng); ng.connect(this.bus);
+        n.start(t, 0, 0.24);
+      }
+
+      latchClick(vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 3400;
+        bp.Q.value = 4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+        n.connect(bp); bp.connect(g); g.connect(this.bus);
+        n.start(t, Math.random(), 0.05);
+      }
+
+      runChime() {
+        const ctx = this.ctx, t = ctx.currentTime;
+        [523.25, 659.25].forEach((hz, i) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.value = hz;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.14, t + i * 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.24);
+          osc.connect(g); g.connect(this.bus);
+          osc.start(t + i * 0.05); osc.stop(t + i * 0.05 + 0.26);
+        });
+      }
+
+      dreadPing(vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        [293.66, 311.13].forEach((hz) => {
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth';
+          osc.frequency.value = hz;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1100;
+          bp.Q.value = 3;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(vol, t + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 1.4);
+          osc.connect(bp); bp.connect(g); g.connect(this.bus);
+          osc.start(t); osc.stop(t + 1.45);
+        });
+      }
+
+      swordSlash() {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(2800, t);
+        bp.frequency.exponentialRampToValueAtTime(620, t + 0.16);
+        bp.Q.value = 2.0;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.55, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        n.connect(bp); bp.connect(g); g.connect(this.bus);
+        n.start(t, 0.2, 0.24);
+
+        const ring = ctx.createOscillator();
+        ring.type = 'triangle';
+        ring.frequency.setValueAtTime(1920, t);
+        ring.frequency.exponentialRampToValueAtTime(1420, t + 0.34);
+        const rg = ctx.createGain();
+        rg.gain.setValueAtTime(0.11, t);
+        rg.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        ring.connect(rg); rg.connect(this.bus);
+        ring.start(t); ring.stop(t + 0.4);
+      }
+
+      // Layered realistic firearms — NO synth laser pews!
+      gunshot(kind, vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const j = 0.94 + Math.random() * 0.12;
+        const isHuge = kind === 'shotgun_huge';
+        const isSniper = kind === 'sniper';
+        const isHeavy = isHuge || isSniper || kind === 'deagle';
+
+        // 1. Supersonic crack
+        const crack = ctx.createBufferSource();
+        crack.buffer = this.noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = (isHuge ? 1100 : isSniper ? 1800 : 1550) * j;
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(vol * (isHuge ? 0.95 : 0.72), t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + (isHuge ? 0.08 : 0.042));
+        crack.connect(hp); hp.connect(cg); cg.connect(this.bus);
+        crack.start(t, Math.random() * 1.4, 0.12);
+
+        // 2. Powder blast bark
+        const bark = ctx.createBufferSource();
+        bark.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime((isHuge ? 520 : isSniper ? 780 : 680) * j, t);
+        bp.frequency.exponentialRampToValueAtTime(140, t + (isHuge ? 0.28 : 0.15));
+        bp.Q.value = 0.65;
+        const bg = ctx.createGain();
+        bg.gain.setValueAtTime(vol * (isHuge ? 1.1 : 0.85), t);
+        bg.gain.exponentialRampToValueAtTime(0.001, t + (isHuge ? 0.36 : 0.17));
+        bark.connect(bp); bp.connect(bg); bg.connect(this.bus);
+        bark.start(t, Math.random() * 1.2, 0.42);
+
+        // 3. Chest punch sub thump
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime((isHuge ? 115 : isHeavy ? 102 : 90) * j, t);
+        sub.frequency.exponentialRampToValueAtTime(28, t + (isHuge ? 0.16 : 0.075));
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(vol * (isHuge ? 1.1 : 0.68), t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + (isHuge ? 0.22 : 0.095));
+        sub.connect(sg); sg.connect(this.bus);
+        sub.start(t); sub.stop(t + 0.25);
+
+        // 4. Outdoor reverb / echo tail
+        const tail = ctx.createBufferSource();
+        tail.buffer = this.noiseBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(isHuge ? 850 : 620, t);
+        lp.frequency.exponentialRampToValueAtTime(110, t + (isHuge ? 1.35 : isSniper ? 1.1 : 0.42));
+        const tg = ctx.createGain();
+        tg.gain.setValueAtTime(0.001, t);
+        tg.gain.linearRampToValueAtTime(vol * (isHuge ? 0.44 : isSniper ? 0.36 : 0.18), t + 0.025);
+        tg.gain.exponentialRampToValueAtTime(0.001, t + (isHuge ? 1.45 : isSniper ? 1.15 : 0.46));
+        tail.connect(lp); lp.connect(tg); tg.connect(this.bus);
+        tail.start(t, Math.random() * 0.5, 1.5);
+
+        // 5. Delayed brass casing clink
+        if (!isHuge) {
+          this.brassPing(vol * 0.16, 3600 + Math.random() * 900, 0.22 + Math.random() * 0.06);
+        } else {
+          this.brassPing(0.24, 2100, 0.48);
+          this.brassPing(0.14, 2380, 0.64);
+        }
+      }
+
+      shotgunPump(vol, forward) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(forward ? 1200 : 1900, t);
+        bp.frequency.exponentialRampToValueAtTime(forward ? 2800 : 950, t + 0.14);
+        bp.Q.value = 3.6;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol * 0.6, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+        n.connect(bp); bp.connect(g); g.connect(this.bus);
+        n.start(t, Math.random(), 0.18);
+
+        // Metallic lock click at end of slide
+        const c = ctx.createOscillator();
+        c.type = 'square';
+        c.frequency.setValueAtTime(forward ? 740 : 610, t + 0.11);
+        c.frequency.exponentialRampToValueAtTime(160, t + 0.14);
+        const cg = ctx.createGain();
+        cg.gain.setValueAtTime(vol * 0.24, t + 0.11);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+        c.connect(cg); cg.connect(this.bus);
+        c.start(t + 0.11); c.stop(t + 0.16);
+      }
+
+      brassPing(vol, hz = 3200, delay = 0) {
+        const ctx = this.ctx, t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(hz, t);
+        osc.frequency.exponentialRampToValueAtTime(hz * 0.86, t + 0.08);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+        osc.connect(g); g.connect(this.bus);
+        osc.start(t); osc.stop(t + 0.1);
+      }
+
+      strobeHit(vol) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        this.subSlam(vol * 0.8, 72);
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1400;
+        bp.Q.value = 1.4;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(vol * 0.42, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        n.connect(bp); bp.connect(g); g.connect(this.bus);
+        n.start(t, Math.random(), 0.12);
+      }
+
+      thunder(vol, dur) {
+        const ctx = this.ctx, t = ctx.currentTime;
+        const n = ctx.createBufferSource();
+        n.buffer = this.noiseBuf;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(220, t);
+        lp.frequency.exponentialRampToValueAtTime(55, t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        n.connect(lp); lp.connect(g); g.connect(this.bus);
+        n.start(t, 0, dur + 0.05);
+      }
+
+      titleChord() {
+        const ctx = this.ctx, t = ctx.currentTime;
+        // Cold D-minor resonance (D2, A2, F3)
+        [73.42, 110.0, 174.61, 293.66].forEach((hz, i) => {
+          const osc = ctx.createOscillator();
+          osc.type = i < 2 ? 'triangle' : 'sine';
+          osc.frequency.value = hz;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.001, t);
+          g.gain.linearRampToValueAtTime(i < 2 ? 0.24 : 0.09, t + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.0008, t + 3.8);
+          osc.connect(g); g.connect(this.bus);
+          osc.start(t); osc.stop(t + 3.9);
+        });
+      }
+    }
+
+    const audio = new TrailerAudio();
+
+    // ---------------- Shared Visual Layers ----------------
+    function drawRain(t, alphaMul = 1, slant = 16) {
+      if (alphaMul <= 0.01) return;
+      ctx.save();
+      ctx.lineWidth = 1.25;
+      for (let i = 0; i < RAIN.length; i++) {
+        const r = RAIN[i];
+        const y = ((r.y + t * r.speed) % 1.12 - 0.06) * H;
+        const x = ((r.x - t * r.speed * 0.14) % 1.15 + 1.15) % 1.15 * W - 60;
+        ctx.strokeStyle = `rgba(186, 210, 238, ${r.alpha * alphaMul})`;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - slant * 0.45, y + r.len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawVignette(strength = 0.72) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.24, W / 2, H / 2, W * 0.66);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, `rgba(0,0,0,${strength})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawScanlines(alpha = 0.06) {
+      ctx.save();
+      ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+      for (let y = 0; y < H; y += 3) {
+        ctx.fillRect(0, y, W, 1);
+      }
+      ctx.restore();
+    }
+
+    function drawLetterbox(h = 44) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, h);
+      ctx.fillRect(0, H - h, W, h);
+    }
+
+    function applyGlitchTear(t, amount) {
+      if (amount <= 0.01) return;
+      const slices = 5 + Math.floor(amount * 8);
+      for (let i = 0; i < slices; i++) {
+        const seed = Math.floor(t * 28) * 17 + i * 31;
+        const sy = Math.floor(hash(seed) * (H - 40));
+        const sh = 6 + Math.floor(hash(seed + 1) * 32);
+        const dx = Math.round((hash(seed + 2) - 0.5) * 64 * amount);
+        ctx.drawImage(canvas, 0, sy, W, sh, dx, sy, W, sh);
+        if (hash(seed + 3) > 0.55) {
+          ctx.fillStyle = hash(seed + 4) > 0.5
+            ? `rgba(244, 63, 94, ${0.14 * amount})`
+            : `rgba(56, 189, 248, ${0.12 * amount})`;
+          ctx.fillRect(0, sy, W, Math.min(sh, 6));
+        }
+      }
+    }
+
+    // Draw the real FunctionIT 16x12 checkerboard wet stone arena
+    function drawArena(rx, ry, rw, rh, t, opts = {}) {
+      const {
+        dim = 1,
+        gridGlow = 0.08,
+        showCoords = false,
+        heroX = 7.5,
+        heroY = 5.5,
+        heroVisible = true,
+        aimAngle = 0,
+        laserAlpha = 0,
+        laserLen = 520,
+        lanternGlow = 0.35,
+      } = opts;
+
+      const tw = rw / GRID_W;
+      const th = rh / GRID_H;
+
+      ctx.save();
+      ctx.translate(rx, ry);
+
+      // Checkerboard wet slate tiles
+      for (let gx = 0; gx < GRID_W; gx++) {
+        for (let gy = 0; gy < GRID_H; gy++) {
+          const isAlt = (gx + gy) % 2 === 0;
+          ctx.fillStyle = isAlt ? '#0b1018' : '#080c13';
+          ctx.fillRect(Math.floor(gx * tw), Math.floor(gy * th), Math.ceil(tw), Math.ceil(th));
+
+          // Subtle grid lines
+          ctx.strokeStyle = `rgba(148, 163, 184, ${gridGlow})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.floor(gx * tw) + 0.5, Math.floor(gy * th) + 0.5, Math.ceil(tw) - 1, Math.ceil(th) - 1);
+
+          if (showCoords && gx % 2 === 0 && gy % 2 === 0) {
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.24)';
+            ctx.font = `${Math.max(8, Math.floor(tw * 0.16))}px ui-monospace, monospace`;
+            ctx.fillText(`${gx},${GRID_H - 1 - gy}`, gx * tw + 4, gy * th + 12);
+          }
+
+          if (WALL_TILES.has(`${gx},${gy}`)) {
+            const px = Math.floor(gx * tw) + 2;
+            const py = Math.floor(gy * th) + 2;
+            const pw = Math.ceil(tw) - 4;
+            const ph = Math.ceil(th) - 4;
+            // Drop shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillRect(px + 4, py + 6, pw, ph);
+            // Concrete cover block (matching top-down game aesthetic)
+            ctx.fillStyle = '#18212f';
+            ctx.fillRect(px, py, pw, ph);
+            ctx.fillStyle = '#253145';
+            ctx.fillRect(px, py, pw, Math.max(4, Math.floor(ph * 0.26)));
+            ctx.strokeStyle = '#334155';
+            ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+          }
+        }
+      }
+
+      // Warm lantern pool around hero
+      const hx = (heroX + 0.5) * tw;
+      const hy = (heroY + 0.5) * th;
+      if (lanternGlow > 0.01) {
+        const flicker = 0.92 + 0.08 * Math.sin(t * 9.5) * Math.sin(t * 3.7);
+        const rad = tw * 3.9 * flicker;
+        const lg = ctx.createRadialGradient(hx, hy, 4, hx, hy, rad);
+        lg.addColorStop(0, `rgba(245, 158, 11, ${lanternGlow * 0.42})`);
+        lg.addColorStop(0.45, `rgba(217, 119, 6, ${lanternGlow * 0.14})`);
+        lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, rw, rh);
+      }
+
+      // Thin cold tactical laser line (homage to attached teaser!)
+      if (laserAlpha > 0.01 && heroVisible) {
+        ctx.save();
+        const lx2 = hx + Math.cos(aimAngle) * laserLen;
+        const ly2 = hy + Math.sin(aimAngle) * laserLen;
+        const grad = ctx.createLinearGradient(hx, hy, lx2, ly2);
+        grad.addColorStop(0, `rgba(56, 189, 248, ${laserAlpha * 0.9})`);
+        grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hx + Math.cos(aimAngle) * (tw * 0.35), hy + Math.sin(aimAngle) * (tw * 0.35));
+        ctx.lineTo(lx2, ly2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Hero pixel sprite
+      if (heroVisible) {
+        const cell = Math.max(2, Math.round(tw / 16));
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath();
+        ctx.ellipse(hx, hy + cell * 6, cell * 6.5, cell * 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawSprite(ctx, HERO_SPRITE, HERO_PAL, hx, hy, cell, {
+          flipX: Math.cos(aimAngle) < -0.15,
+        });
+        // Subtle weapon barrel oriented along aimAngle
+        ctx.save();
+        ctx.translate(hx, hy + cell * 0.5);
+        ctx.rotate(aimAngle);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(cell * 2, -cell * 1.4, cell * 8.5, cell * 2.8);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(cell * 2.5, -cell * 0.8, cell * 7.6, cell * 1.4);
+        ctx.restore();
+      }
+
+      if (dim < 0.99) {
+        ctx.fillStyle = `rgba(0,0,0,${1 - dim})`;
+        ctx.fillRect(0, 0, rw, rh);
+      }
+
+      ctx.restore();
+    }
+
+    // ---------------- Scene 0: Cold Open — The Only Light (0.0 – 5.2s) ----------------
+    function renderColdOpen(t) {
+      ctx.fillStyle = '#04060c';
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle enclosed chamber wall with wet horizontal steps (nod to attached teaser)
+      const roomW = 540, roomH = 540;
+      const rx = (W - roomW) / 2, ry = (H - roomH) / 2;
+      const swing = Math.sin(t * 1.35) * 26 * (0.8 + 0.2 * Math.sin(t * 0.6));
+      const lx = W / 2 + swing;
+      const ly = 216;
+      const flicker = 0.88 + 0.12 * Math.sin(t * 13.7) * Math.sin(t * 4.3);
+
+      // Warm lantern cone casting gloom inside the dark room
+      ctx.save();
+      ctx.fillStyle = '#090e18';
+      ctx.fillRect(rx, ry, roomW, roomH);
+
+      const lg = ctx.createRadialGradient(lx, ly, 8, lx, ly + 80, 390 * flicker);
+      lg.addColorStop(0, `rgba(251, 191, 36, ${0.34 * flicker})`);
+      lg.addColorStop(0.32, `rgba(180, 83, 9, ${0.14 * flicker})`);
+      lg.addColorStop(1, 'rgba(5, 8, 15, 0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(rx, ry, roomW, roomH);
+
+      // Wet concrete floor ribs receding in perspective
+      for (let i = 0; i < 6; i++) {
+        const py = 408 + i * 32;
+        const alpha = (0.09 + 0.04 * flicker) * (1 - i * 0.12);
+        ctx.fillStyle = `rgba(148, 163, 184, ${alpha})`;
+        ctx.fillRect(rx, py, roomW, 13);
+      }
+
+      // Faint lightning reveal of tall crimson-eyed silhouette just outside the light
+      const flash = bell(t, 2.84, 2.94, 3.35) * 0.85 + bell(t, 3.45, 3.55, 4.1) * 0.35;
+      if (flash > 0.02) {
+        ctx.fillStyle = `rgba(186, 210, 240, ${flash * 0.14})`;
+        ctx.fillRect(rx, ry, roomW, roomH);
+      }
+      const eyeIn = smooth(seg(t, 2.45, 3.2));
+      if (eyeIn > 0.01) {
+        drawSprite(ctx, ENEMY_SPRITES.shadow_knight.m, ENEMY_SPRITES.shadow_knight.p,
+          rx + 148, 422, 8, { silhouette: 0.96 - flash * 0.5, silColor: '#02040a', eyeGlow: eyeIn, alpha: eyeIn });
+      }
+
+      // Swinging chain + iron lantern
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(W / 2, ry);
+      ctx.lineTo(lx, ly - 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(lx - 12, ly - 16, 24, 34);
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 28 * flicker;
+      ctx.fillRect(lx - 6, ly - 8, 12, 18);
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // Subtle floating dust inside lantern glow
+      ctx.save();
+      for (const d of DUST) {
+        const px = rx + d.x * roomW;
+        const py = ry + ((d.y - t * d.spd) % 1 + 1) % 1 * roomH;
+        const dist = Math.hypot(px - lx, py - ly);
+        if (dist < 250) {
+          ctx.fillStyle = `rgba(253, 230, 138, ${(1 - dist / 250) * 0.35})`;
+          ctx.fillRect(px, py, d.r, d.r);
+        }
+      }
+      ctx.restore();
+
+      drawRain(t, 0.88);
+      drawVignette(0.76);
+
+      // Clean TWO-LINE terminal text — typed ONCE each, NEVER erased or retyped!
+      ctx.save();
+      ctx.font = '500 22px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const line1 = '// no controller. no reflexes.';
+      const n1 = Math.min(line1.length, Math.max(0, Math.floor((t - 0.55) * 18)));
+      const showCursor1 = t >= 0.55 && t < 2.55;
+      if (n1 > 0) {
+        ctx.fillStyle = t >= 2.6 ? 'rgba(148, 163, 184, 0.55)' : '#e2e8f0';
+        const txt1 = line1.slice(0, n1);
+        ctx.fillText(txt1, 140, 588);
+        if (showCursor1 && Math.floor(t * 4) % 2 === 0) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(140 + ctx.measureText(txt1).width + 4, 569, 10, 22);
+        }
+      }
+
+      const line2 = '// only what you write.';
+      const n2 = Math.min(line2.length, Math.max(0, Math.floor((t - 2.65) * 17)));
+      if (n2 > 0) {
+        ctx.fillStyle = '#f8fafc';
+        const txt2 = line2.slice(0, n2);
+        ctx.fillText(txt2, 140, 626);
+        if (t < 4.95 && Math.floor(t * 4) % 2 === 0) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(140 + ctx.measureText(txt2).width + 4, 607, 10, 22);
+        }
+      }
+      ctx.restore();
+
+      // Fade in from pure black at start & brief crisp dip into Act I
+      const fadeIn = 1 - smooth(seg(t, 0.0, 0.7));
+      const fadeOut = smooth(seg(t, 4.92, 5.2));
+      if (fadeIn > 0 || fadeOut > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${Math.max(fadeIn, fadeOut)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // ---------------- Scene 1: The Grid & Dread (5.2 – 11.4s) ----------------
+    function renderGridDread(t) {
+      const rw = 1024, rh = 576;
+      const rx = (W - rw) / 2, ry = (H - rh) / 2 + 8;
+      const tw = rw / GRID_W, th = rh / GRID_H;
+
+      ctx.fillStyle = '#03050a';
+      ctx.fillRect(0, 0, W, H);
+
+      // Tactical laser slowly sweeps toward newest threat
+      const aimAngle = 0.28 + Math.sin(t * 0.95) * 0.42 + (t > 7.5 ? Math.sin(t * 2.2) * 0.85 : 0);
+
+      drawArena(rx, ry, rw, rh, t, {
+        gridGlow: 0.085,
+        showCoords: true,
+        heroX: 7.5,
+        heroY: 5.5,
+        aimAngle,
+        laserAlpha: 0.75,
+        laserLen: 460,
+        lanternGlow: 0.44,
+      });
+
+      // Faint crimson ambient dread rises as more eyes appear
+      const aliveList = ACT1_ENEMIES.filter(e => t >= e.reveal);
+      const dread = aliveList.length / ACT1_ENEMIES.length;
+      if (dread > 0) {
+        const rg = ctx.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 760);
+        rg.addColorStop(0, 'rgba(0,0,0,0)');
+        rg.addColorStop(1, `rgba(127, 29, 29, ${0.26 * dread})`);
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Draw emerging shadow enemies + dotted red intent lines
+      const hx = rx + (7.5 + 0.5) * tw;
+      const hy = ry + (5.5 + 0.5) * th;
+
+      ctx.save();
+      for (const e of aliveList) {
+        const a = smooth(seg(t, e.reveal, e.reveal + 0.35));
+        const ex = rx + (e.x + 0.5) * tw;
+        const ey = ry + (e.y + 0.5) * th;
+        const sp = ENEMY_SPRITES[e.type];
+
+        // Faint crimson dotted intent line toward player
+        if (a > 0.25) {
+          ctx.save();
+          ctx.setLineDash([4, 6]);
+          ctx.strokeStyle = `rgba(244, 63, 94, ${0.2 * a})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(ex, ey);
+          ctx.lineTo(lerp(ex, hx, 0.35), lerp(ey, hy, 0.35));
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawSprite(ctx, sp.m, sp.p, ex, ey, Math.round(tw / 16), {
+          silhouette: 0.9,
+          silColor: '#05070e',
+          eyeGlow: a,
+          alpha: a,
+        });
+
+        // Subtle real game handle above first 3 enemies only (never noisy)
+        if (['enemy[0]', 'enemy[1]', 'enemy[2]'].includes(e.id)) {
+          ctx.font = '600 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = `rgba(251, 113, 133, ${0.85 * a})`;
+          ctx.fillText(e.id, ex, ey - th * 0.55);
+        }
+      }
+      ctx.restore();
+
+      drawRain(t, 0.65);
+      drawVignette(0.72);
+
+      // LIVE updating aliveCount() badge — NEVER erased or retyped!
+      ctx.save();
+      const bx = rx + 20, by = ry + 18;
+      ctx.fillStyle = 'rgba(4, 7, 14, 0.84)';
+      ctx.strokeStyle = aliveList.length >= 7 ? 'rgba(244, 63, 94, 0.55)' : 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, 232, 42);
+      ctx.strokeRect(bx + 0.5, by + 0.5, 231, 41);
+
+      ctx.font = '600 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText('aliveCount()', bx + 14, by + 27);
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('=', bx + 150, by + 27);
+      ctx.fillStyle = aliveList.length >= 7 ? '#fb7185' : '#fbbf24';
+      const pulse = aliveList.length >= 7 ? (1 + 0.1 * Math.sin(t * 14)) : 1;
+      ctx.save();
+      ctx.translate(bx + 188, by + 27);
+      ctx.scale(pulse, pulse);
+      ctx.textAlign = 'center';
+      ctx.fillText(String(aliveList.length), 0, 0);
+      ctx.restore();
+      ctx.restore();
+
+      // Subtle arena frame border
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+
+      const fadeIn = 1 - smooth(seg(t, 5.2, 5.45));
+      if (fadeIn > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${fadeIn})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // ---------------- Scene 2: Superhot-style Rule Slams (11.4 – 14.8s) ----------------
+    function renderRuleSlams(t) {
+      ctx.fillStyle = '#020307';
+      ctx.fillRect(0, 0, W, H);
+
+      let big = '', sub = '', accent = '#f59e0b', age = 0;
+      if (t < 12.4) {
+        big = 'NO WASD.';
+        sub = 'your hands stay on the code';
+        accent = '#fb7185';
+        age = t - 11.4;
+      } else if (t < 13.4) {
+        big = 'ONE TURN.';
+        sub = 'every shadow moves when you run';
+        accent = '#f59e0b';
+        age = t - 12.4;
+      } else {
+        big = 'EVERY LINE MATTERS.';
+        sub = 'write clean. or don’t walk out.';
+        accent = '#38bdf8';
+        age = t - 13.4;
+      }
+
+      const slamScale = 1 + 0.14 * Math.exp(-age * 16);
+      const flash = Math.exp(-age * 14) * 0.22;
+      if (flash > 0.005) {
+        ctx.fillStyle = `rgba(255,255,255,${flash})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Faint struck-through WASD keys on beat 1
+      if (t < 12.4) {
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        const keys = [['W', 0, -56], ['A', -62, 6], ['S', 0, 6], ['D', 62, 6]];
+        ctx.font = '700 22px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#94a3b8';
+        for (const [k, ox, oy] of keys) {
+          ctx.strokeRect(W / 2 + ox - 26, H / 2 + oy - 26, 52, 52);
+          ctx.fillText(k, W / 2 + ox, H / 2 + oy + 8);
+        }
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(slamScale, slamScale);
+      ctx.textAlign = 'center';
+      ctx.font = '900 84px ui-sans-serif, system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(big, 0, 12);
+
+      // Clean accent rule
+      const barW = Math.min(340, 80 + age * 480);
+      ctx.fillStyle = accent;
+      ctx.fillRect(-barW / 2, 34, barW, 4);
+
+      ctx.font = '500 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(sub, 0, 74);
+      ctx.restore();
+
+      drawScanlines(0.08);
+      drawVignette(0.75);
+    }
+
+    // ---------------- Scene 3: Think. Type. Run. (14.8 – 22.8s) ----------------
+    function renderCodeAndLiveArena(t) {
+      ctx.fillStyle = '#04070e';
+      ctx.fillRect(0, 0, W, H);
+
+      // Left IDE Panel (actual C++ soul of FunctionIT)
+      const px = 64, py = 112, pw = 516, ph = 496;
+      ctx.save();
+      ctx.fillStyle = '#080d17';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = t >= 21.12 ? 'rgba(245, 158, 11, 0.7)' : 'rgba(51, 65, 85, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+
+      // IDE Titlebar
+      ctx.fillStyle = '#0d1422';
+      ctx.fillRect(px + 1, py + 1, pw - 2, 38);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(px + 18, py + 15, 9, 9);
+      ctx.font = '600 13px ui-monospace, monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.textAlign = 'left';
+      ctx.fillText('wave_logic.cpp', px + 36, py + 24);
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'right';
+      ctx.fillText('C++', px + pw - 18, py + 24);
+
+      // Active line highlight when RUN fires
+      let activeLineIdx = -1;
+      if (t >= 21.18 && t < 21.52) activeLineIdx = 5; // go(6, 5)
+      else if (t >= 21.52 && t < 21.74) activeLineIdx = 2; // canSee(enemy[0])
+      else if (t >= 21.74) activeLineIdx = 3; // shoot(gun, enemy[0])
+
+      // Render syntax-highlighted lines typed ONCE cleanly
+      ctx.textAlign = 'left';
+      ctx.font = '500 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const lineH = 44;
+      const startY = py + 86;
+
+      for (let i = 0; i < CODE_LINES.length; i++) {
+        const line = CODE_LINES[i];
+        if (t < line.start) continue;
+        const y = startY + i * lineH;
+
+        if (activeLineIdx === i) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.fillRect(px + 2, y - 28, pw - 4, 38);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(px + 2, y - 28, 4, 38);
+        }
+
+        // Line number
+        ctx.fillStyle = '#334155';
+        ctx.font = '500 14px ui-monospace, monospace';
+        ctx.fillText(String(i + 1), px + 18, y);
+
+        // Reveal characters across tokens
+        ctx.font = '500 20.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        const chars = Math.min(line.text.length, Math.floor((t - line.start) * line.cps));
+        let remain = chars;
+        let cx = px + 46;
+        for (const [kind, segText] of line.tokens) {
+          if (remain <= 0) break;
+          const slice = segText.slice(0, remain);
+          ctx.fillStyle = TOK_COLOR[kind] || '#e2e8f0';
+          ctx.fillText(slice, cx, y);
+          cx += ctx.measureText(slice).width;
+          remain -= slice.length;
+        }
+
+        const isTypingThis = chars < line.text.length ||
+          (i < CODE_LINES.length - 1 && t < CODE_LINES[i + 1].start);
+        if (isTypingThis && t < 21.12 && Math.floor(t * 4) % 2 === 0) {
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(cx + 3, y - 19, 10, 23);
+        }
+      }
+
+      // RUN button at bottom of IDE
+      const runHot = t >= 21.12;
+      const runPulse = runHot ? (1 + 0.04 * Math.sin((t - 21.12) * 16)) : 1;
+      const bx = px + pw - 146, by = py + ph - 58, bw = 126, bh = 38;
+      ctx.save();
+      ctx.translate(bx + bw / 2, by + bh / 2);
+      ctx.scale(runPulse, runPulse);
+      ctx.fillStyle = runHot ? '#f59e0b' : '#1e293b';
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.font = '800 13px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = runHot ? '#05070c' : '#94a3b8';
+      ctx.fillText(runHot ? 'RUNNING...' : '▶  RUN', 0, 5);
+      ctx.restore();
+      ctx.restore();
+
+      // Right Live Arena Panel — synchronized directly to the C++ lines!
+      const aw = 612, ah = 496;
+      const recoilShake = (t >= 21.75 && t < 22.65) ? Math.sin(t * 78) * 3 : 0;
+      const ax = 604 + recoilShake, ay = 112;
+      const tw = aw / GRID_W, th = ah / GRID_H;
+
+      // Hero actually walks from (7.5, 5.5) -> (6.0, 5.5) on go(6, 5)
+      const moveP = easeOutCubic(seg(t, 21.18, 21.52));
+      const heroX = lerp(7.5, 6.0, moveP);
+      const heroY = 5.5;
+
+      // Enemies live in the arena
+      const e0Dead = t >= 22.14;
+      const e1Dead = t >= 22.58;
+      const aimAngle = t < 22.25 ? -0.14 : 0.22;
+
+      drawArena(ax, ay, aw, ah, t, {
+        gridGlow: 0.1,
+        showCoords: true,
+        heroX,
+        heroY,
+        aimAngle,
+        laserAlpha: t >= 21.52 ? 0.92 : 0.45,
+        laserLen: 360,
+        lanternGlow: 0.48,
+      });
+
+      const hx = ax + (heroX + 0.5) * tw;
+      const hy = ay + (heroY + 0.5) * th;
+
+      const enemies = [
+        { id: 'enemy[0]', type: 'shadow_knight', x: 11.4, y: 4.8, dead: e0Dead, hitAt: [21.75, 21.92, 22.09] },
+        { id: 'enemy[1]', type: 'skeleton',      x: 11.9, y: 6.9, dead: e1Dead, hitAt: [22.38, 22.54] },
+        { id: 'enemy[2]', type: 'goblin',        x: 3.1,  y: 3.2, dead: false,  hitAt: [] },
+      ];
+
+      ctx.save();
+      for (const e of enemies) {
+        if (e.dead) continue;
+        const ex = ax + (e.x + 0.5) * tw;
+        const ey = ay + (e.y + 0.5) * th;
+        const sp = ENEMY_SPRITES[e.type];
+        const hitFlash = e.hitAt.some(ht => t >= ht && t < ht + 0.08);
+
+        drawSprite(ctx, sp.m, sp.p, ex, ey, Math.max(2, Math.round(tw / 16)), {
+          silhouette: hitFlash ? 1 : 0.22,
+          silColor: hitFlash ? '#ffffff' : '#05070e',
+          eyeGlow: hitFlash ? 0 : 0.9,
+        });
+
+        // Target lock brackets when canSee(enemy[0]) executes
+        const locked = (e.id === 'enemy[0]' && t >= 21.52 && !e0Dead) ||
+                       (e.id === 'enemy[1]' && t >= 22.25 && !e1Dead);
+        if (locked) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          const s = tw * 0.62;
+          ctx.strokeRect(ex - s, ey - s, s * 2, s * 2);
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(e.id, ex, ey - s - 7);
+        }
+      }
+
+      // Live AK-47 bullets, muzzle flash, sparks & real floating damage numbers
+      const shots = [
+        { at: 21.75, tx: 11.4, ty: 4.8, dmg: '-34' },
+        { at: 21.92, tx: 11.4, ty: 4.8, dmg: '-36' },
+        { at: 22.09, tx: 11.4, ty: 4.8, dmg: '-38' },
+        { at: 22.38, tx: 11.9, ty: 6.9, dmg: '-35' },
+        { at: 22.54, tx: 11.9, ty: 6.9, dmg: '-40' },
+      ];
+      for (const s of shots) {
+        const dt = t - s.at;
+        if (dt < 0 || dt > 0.55) continue;
+        const tx = ax + (s.tx + 0.5) * tw;
+        const ty = ay + (s.ty + 0.5) * th;
+        if (dt < 0.08) {
+          // Bright crisp tracer + muzzle bloom
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(hx + 16, hy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+          ctx.beginPath();
+          ctx.arc(hx + 18, hy, 14 * (1 - dt / 0.08), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Impact sparks
+        if (dt < 0.28) {
+          for (let k = 0; k < 5; k++) {
+            const ang = hash(s.at * 100 + k) * Math.PI * 2;
+            const d = dt * (110 + k * 28);
+            ctx.fillStyle = k % 2 === 0 ? '#fbbf24' : '#f43f5e';
+            ctx.fillRect(tx + Math.cos(ang) * d, ty + Math.sin(ang) * d, 4, 4);
+          }
+        }
+        // Floating damage number
+        ctx.font = '800 16px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(251, 191, 36, ${clamp(1 - dt / 0.55)})`;
+        ctx.fillText(s.dmg, tx, ty - 22 - dt * 42);
+      }
+
+      // Live arena frame
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(ax + 0.5, ay + 0.5, aw - 1, ah - 1);
+
+      // Tiny real status line at top of arena
+      ctx.fillStyle = 'rgba(4, 7, 14, 0.82)';
+      ctx.fillRect(ax + 12, ay + 12, 194, 28);
+      ctx.font = '600 12px ui-monospace, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(`GUN: AK-47   ALIVE: ${3 - (e0Dead ? 1 : 0) - (e1Dead ? 1 : 0)}`, ax + 22, ay + 30);
+      ctx.restore();
+
+      drawRain(t, 0.22);
+      drawVignette(0.55);
+    }
+
+    // ---------------- Scene 4: Weapon Montage + Shotgun Rack (22.8 – 26.8s) ----------------
+    function renderWeaponMontage(t) {
+      ctx.fillStyle = '#03050b';
+      ctx.fillRect(0, 0, W, H);
+
+      if (t < 23.72) {
+        // Beat 1: attack("sword", enemy[0]);
+        const p = seg(t, 22.8, 23.72);
+        const flash = bell(t, 22.92, 22.98, 23.16);
+        ctx.fillStyle = `rgba(56, 189, 248, ${flash * 0.16})`;
+        ctx.fillRect(0, 0, W, H);
+
+        // Sweeping crisp pixel sword arc
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.strokeStyle = `rgba(224, 242, 254, ${0.95 - p * 0.55})`;
+        ctx.lineWidth = 22 * (1 - p * 0.6);
+        ctx.beginPath();
+        ctx.arc(0, 20, 220, -1.9 + p * 0.3, -1.9 + smooth(seg(t, 22.88, 23.12)) * 2.6);
+        ctx.stroke();
+        ctx.restore();
+
+        renderMontageCode('attack("sword", enemy[0]);', '#38bdf8', p);
+      } else if (t < 24.62) {
+        // Beat 2: shoot("deagle", enemy[0]);
+        const p = seg(t, 23.72, 24.62);
+        const shot = seg(t, 23.85, 24.18);
+        if (t >= 23.85 && t < 23.95) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+          ctx.fillRect(0, 0, W, H);
+        }
+        // Minimal bold Desert Eagle pixel silhouette
+        const recoil = Math.exp(-Math.max(0, t - 23.85) * 18) * 34;
+        ctx.save();
+        ctx.translate(W / 2 - recoil, H / 2 - 22);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-150, -34, 290, 52);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(-146, -30, 282, 22);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-130, 18, 66, 128);
+        if (t >= 23.85 && shot < 0.35) {
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(165, -14, 58 * (1 - shot / 0.35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        renderMontageCode('shoot("deagle", enemy[0]);', '#f59e0b', p);
+      } else if (t < 25.55) {
+        // Beat 3: shoot("awm", enemy[0]);
+        const p = seg(t, 24.62, 25.55);
+        const fired = t >= 24.75;
+        if (fired && t < 24.84) {
+          ctx.fillStyle = 'rgba(255,255,255,0.42)';
+          ctx.fillRect(0, 0, W, H);
+        }
+        // Crisp sniper crosshair locking & piercing white tracer
+        ctx.save();
+        const r = fired ? 120 : lerp(220, 108, smooth(seg(t, 24.62, 24.74)));
+        ctx.strokeStyle = fired ? 'rgba(244, 63, 94, 0.7)' : 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(W / 2, H / 2 - 20, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - r - 50, H / 2 - 20); ctx.lineTo(W / 2 + r + 50, H / 2 - 20);
+        ctx.moveTo(W / 2, H / 2 - 20 - r - 50); ctx.lineTo(W / 2, H / 2 - 20 + r + 50);
+        ctx.stroke();
+        if (fired) {
+          const beamA = clamp(1 - (t - 24.75) / 0.45);
+          ctx.fillStyle = `rgba(255,255,255,${beamA})`;
+          ctx.fillRect(0, H / 2 - 23, W, 6);
+        }
+        ctx.restore();
+
+        renderMontageCode('shoot("awm", enemy[0]);', '#fb7185', p);
+      } else {
+        // Beat 4: Close-up Remington 870 pump rack — red 12-gauge shell ejects!
+        const pumpBack = smooth(seg(t, 25.80, 26.02)) - smooth(seg(t, 26.18, 26.36));
+        const px = W / 2, py = H / 2 - 10;
+
+        // Warm rim glow
+        const rg = ctx.createRadialGradient(px + 20, py, 20, px + 20, py, 420);
+        rg.addColorStop(0, 'rgba(245, 158, 11, 0.12)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(px, py);
+        // Stock
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-390, 6, 200, 56);
+        ctx.fillStyle = '#3f2213';
+        ctx.fillRect(-382, 12, 184, 42);
+        // Receiver
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-190, -24, 210, 62);
+        // Ejection port revealing brass/red shell
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(-110, -14, 72, 24);
+        // Barrel & tube
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(20, -24, 370, 26);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(20, 12, 260, 22);
+        // Sliding pump fore-end
+        const fx = 92 - pumpBack * 68;
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(fx, 10, 118, 34);
+        ctx.fillStyle = '#92400e';
+        for (let k = 0; k < 6; k++) ctx.fillRect(fx + 10 + k * 17, 14, 6, 26);
+
+        // Ejected red 12-gauge shell arcing out
+        if (t >= 25.92) {
+          const st = t - 25.92;
+          const sx = -74 - st * 170;
+          const sy = -10 - st * 290 + st * st * 620;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(-st * 11);
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(-20, -8, 28, 16);
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(8, -8, 12, 16);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '600 18px ui-monospace, monospace';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('REMINGTON 870  ·  12 GAUGE', W / 2, H - 110);
+        ctx.restore();
+      }
+
+      drawRain(t, 0.35);
+      drawVignette(0.68);
+      if (t >= 22.8 && t < 22.96) applyGlitchTear(t, 0.75);
+    }
+
+    function renderMontageCode(line, color, p) {
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '700 32px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = color;
+      ctx.globalAlpha = clamp(1 - p * 0.25);
+      ctx.fillText(line, W / 2, H - 108);
+      ctx.restore();
+    }
+
+    // ---------------- Scene 5: Blackout, Strobe Ambush & Final Blast (26.8 – 29.85s) ----------------
+    function renderBreach(t) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+
+      // Total dead silence blackout (26.8 – 27.35s)
+      if (t < 27.35) return;
+
+      const rw = 1088, rh = 612;
+      const rx = (W - rw) / 2, ry = (H - rh) / 2;
+      const tw = rw / GRID_W, th = rh / GRID_H;
+      const hx = rx + 8.0 * tw;
+      const hy = ry + 6.0 * th;
+
+      // 3 brutal strobe lightning reveals of enemies surrounding you
+      const strobe =
+        (t >= 27.38 && t < 27.52) ? 1 :
+        (t >= 27.68 && t < 27.82) ? 2 :
+        (t >= 27.98 && t < 28.14) ? 3 : 0;
+
+      const firing = t >= 28.55;
+      const blastT = Math.max(0, t - 28.55);
+
+      if (strobe > 0 || (firing && blastT < 0.78)) {
+        const light = firing ? Math.exp(-blastT * 3.8) : 0.72;
+        drawArena(rx, ry, rw, rh, t, {
+          dim: clamp(0.18 + light * 0.82),
+          gridGlow: 0.14,
+          heroX: 7.5,
+          heroY: 5.5,
+          aimAngle: 0,
+          lanternGlow: firing ? 1.4 : 0.5,
+        });
+
+        // Swarming enemies close in tighter on each strobe beat
+        const shrink = strobe === 1 ? 1.0 : strobe === 2 ? 0.74 : 0.52;
+        const types = ['shadow_knight', 'skeleton', 'goblin', 'mech_warden'];
+        for (let i = 0; i < 16; i++) {
+          const ang = (i / 16) * Math.PI * 2 + 0.12;
+          const dist = (3.4 + (i % 3) * 1.15) * (firing ? 0.62 : shrink);
+          const ex = hx + Math.cos(ang) * dist * tw;
+          const ey = hy + Math.sin(ang) * dist * th;
+          const knocked = firing && Math.cos(ang) > 0.35;
+          const push = knocked ? blastT * 190 : 0;
+          const sp = ENEMY_SPRITES[types[i % types.length]];
+          drawSprite(ctx, sp.m, sp.p, ex + push, ey, Math.round(tw / 16), {
+            silhouette: knocked ? 0.15 : 0.82,
+            silColor: '#04060c',
+            eyeGlow: knocked ? 0 : 1,
+            alpha: knocked ? clamp(1 - blastT * 1.7) : 1,
+          });
+        }
+
+        // Massive blinding 12-gauge spread cone illuminating the room
+        if (firing) {
+          const coneA = Math.exp(-blastT * 5.2);
+          ctx.save();
+          const cg = ctx.createRadialGradient(hx + 18, hy, 6, hx + 18, hy, 780);
+          cg.addColorStop(0, `rgba(255, 251, 235, ${coneA * 0.95})`);
+          cg.addColorStop(0.28, `rgba(251, 191, 36, ${coneA * 0.55})`);
+          cg.addColorStop(1, 'rgba(217, 119, 6, 0)');
+          ctx.fillStyle = cg;
+          ctx.fillRect(0, 0, W, H);
+
+          // 7 thick burning pellet tracers
+          for (let k = -3; k <= 3; k++) {
+            const ang = k * 0.095 + (hash(k + 9) - 0.5) * 0.025;
+            ctx.strokeStyle = `rgba(254, 243, 199, ${coneA})`;
+            ctx.lineWidth = k === 0 ? 7 : 4.5;
+            ctx.beginPath();
+            ctx.moveTo(hx + 22, hy);
+            ctx.lineTo(hx + 22 + Math.cos(ang) * 760, hy + Math.sin(ang) * 760);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          if (blastT < 0.11) applyGlitchTear(t, 0.9);
+        }
+
+        drawRain(t, 0.8);
+        drawVignette(0.55);
+      } else if (t >= 28.20 && t < 28.53) {
+        // Split-second amber C++ command right before pulling the trigger
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.font = '700 30px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('shoot("shotgun", enemy[0]);', W / 2, H / 2 + 10);
+        ctx.restore();
+      }
+      // After 29.33s: hard cut to pitch black before the title card
+      if (t >= 29.33) {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // ---------------- Scene 6: Outro Title Card (29.85 – 35.0s) ----------------
+    function renderOutro(t) {
+      ctx.fillStyle = '#020306';
+      ctx.fillRect(0, 0, W, H);
+
+      drawRain(t, 0.22 * (1 - seg(t, 33.4, 35.0)));
+
+      // Single warm glowing lantern ember dead center (callback to opening frame)
+      const ember = smooth(seg(t, 29.9, 30.8));
+      const flicker = 0.9 + 0.1 * Math.sin(t * 7.2);
+      const eg = ctx.createRadialGradient(W / 2, H / 2 - 22, 2, W / 2, H / 2 - 22, 260 * ember);
+      eg.addColorStop(0, `rgba(251, 191, 36, ${0.32 * ember * flicker})`);
+      eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = eg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Tiny lantern flame dot
+      ctx.fillStyle = `rgba(253, 224, 71, ${ember})`;
+      ctx.fillRect(W / 2 - 3, H / 2 - 96, 6, 6);
+
+      // Stark white serif wordmark: FunctionIT
+      const titleA = smooth(seg(t, 30.05, 30.75));
+      if (titleA > 0) {
+        ctx.save();
+        ctx.globalAlpha = titleA;
+        ctx.textAlign = 'center';
+        ctx.font = '700 106px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText('FunctionIT', W / 2, H / 2 + 12);
+        ctx.restore();
+      }
+
+      // Thin warm amber rule drawing outward
+      const ruleW = 240 * easeOutCubic(seg(t, 30.55, 31.3));
+      if (ruleW > 1) {
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(W / 2 - ruleW / 2, H / 2 + 40, ruleW, 2);
+      }
+
+      // COMING SOON
+      const soonA = smooth(seg(t, 30.85, 31.65));
+      if (soonA > 0) {
+        ctx.save();
+        ctx.globalAlpha = soonA;
+        ctx.textAlign = 'center';
+        ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('C  O  M  I  N  G    S  O  O  N', W / 2, H / 2 + 86);
+        ctx.restore();
+      }
+
+      // Restrained tagline
+      const tagA = smooth(seg(t, 31.6, 32.5));
+      if (tagA > 0) {
+        ctx.save();
+        ctx.globalAlpha = tagA * 0.72;
+        ctx.textAlign = 'center';
+        ctx.font = '500 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('Write the code. Survive the wave.', W / 2, H - 78);
+        ctx.restore();
+      }
+
+      // Final gentle fade to pure black at 34.1–35.0s
+      const fadeOut = smooth(seg(t, 34.1, 35.0));
+      if (fadeOut > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${fadeOut})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // ---------------- Master Frame Renderer ----------------
+    function renderFrame(t) {
+      if (t < 5.2) renderColdOpen(t);
+      else if (t < 11.4) renderGridDread(t);
+      else if (t < 14.8) renderRuleSlams(t);
+      else if (t < 22.8) renderCodeAndLiveArena(t);
+      else if (t < 26.8) renderWeaponMontage(t);
+      else if (t < 29.85) renderBreach(t);
+      else renderOutro(t);
+
+      drawLetterbox(44);
+    }
+
+    // ---------------- Playback Loop & Controls ----------------
+    let currentTime = 0;
+    let playing = false;
+    let lastTs = 0;
+    let rafId = null;
+    let recording = false;
+    let recorder = null;
+    let recordedChunks = [];
+
+    function updateHud() {
+      scrub.value = currentTime.toFixed(2);
+      timeLabel.textContent = `${currentTime.toFixed(1).padStart(4, '0')} / ${DURATION.toFixed(1)}`;
+      btnPlay.textContent = playing ? 'Pause' : 'Play';
+    }
+
+    function startPlayback() {
+      audio.init();
+      startVeil.classList.add('hidden');
+      if (currentTime >= DURATION - 0.05) {
+        currentTime = 0;
+        audio.resetCues();
+      }
+      playing = true;
+      lastTs = performance.now();
+      updateHud();
+    }
+
+    function pausePlayback() {
+      playing = false;
+      audio.update(currentTime, false);
+      updateHud();
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (playing) {
+        currentTime += dt;
+        if (currentTime >= DURATION) {
+          currentTime = DURATION;
+          playing = false;
+          audio.update(currentTime, false);
+          if (recording && recorder && recorder.state !== 'inactive') {
+            recorder.stop();
+          }
+        } else {
+          audio.update(currentTime, true);
+        }
+        updateHud();
+      }
+
+      renderFrame(currentTime);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    startVeil.addEventListener('click', startPlayback);
+    btnPlay.addEventListener('click', () => (playing ? pausePlayback() : startPlayback()));
+    btnRestart.addEventListener('click', () => {
+      currentTime = 0;
+      audio.resetCues();
+      startPlayback();
+    });
+    btnMute.addEventListener('click', () => {
+      audio.init();
+      audio.setMuted(!audio.muted);
+      btnMute.textContent = audio.muted ? 'Unmute' : 'Mute';
+    });
+    scrub.addEventListener('input', () => {
+      currentTime = parseFloat(scrub.value);
+      audio.resetCues();
+      renderFrame(currentTime);
+      updateHud();
+    });
+
+    // Record & download .webm with synchronized audio
+    btnRecord.addEventListener('click', () => {
+      if (recording) return;
+      audio.init();
+      if (!window.MediaRecorder) {
+        statusText.textContent = 'MediaRecorder is not supported in this browser. Use "Download HTML" instead.';
+        return;
+      }
+
+      startVeil.classList.add('hidden');
+      const vStream = canvas.captureStream(30);
+      const tracks = [...vStream.getVideoTracks()];
+      if (audio.recDest && audio.recDest.stream) {
+        tracks.push(...audio.recDest.stream.getAudioTracks());
+      }
+      const mixed = new MediaStream(tracks);
+
+      let mime = 'video/webm;codecs=vp9,opus';
+      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
+      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+      recordedChunks = [];
+      recorder = new MediaRecorder(mixed, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+      recorder.onstop = () => {
+        recording = false;
+        btnRecord.disabled = false;
+        btnRecord.textContent = 'Download Video (.webm)';
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'FunctionIT-teaser.webm';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        statusText.textContent = 'Saved FunctionIT-teaser.webm!';
+      };
+
+      recording = true;
+      btnRecord.disabled = true;
+      btnRecord.textContent = 'Recording (35s)...';
+      statusText.textContent = 'Recording teaser in real time — please keep this tab open until it finishes.';
+      currentTime = 0;
+      audio.resetCues();
+      playing = true;
+      lastTs = performance.now();
+      recorder.start(200);
+      updateHud();
+    });
+
+    // Save standalone offline .html copy
+    btnSaveHtml.addEventListener('click', () => {
+      const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'FunctionIT-teaser.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      statusText.textContent = 'Saved standalone FunctionIT-teaser.html!';
+    });
+
+    // Initial crisp poster frame (hanging lantern in dark rain)
+    renderFrame(1.4);
+    updateHud();
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

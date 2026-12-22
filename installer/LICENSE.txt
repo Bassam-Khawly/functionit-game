@@ -1,0 +1,20 @@
+FunctionIT — End User License Agreement (v1.0.0)
+Copyright (c) 2026 FunctionIT. All rights reserved.
+
+1. INSTALLATION & PLAY
+You are granted a personal, non-exclusive license to install and play FunctionIT
+on your computer for personal entertainment.
+
+2. OFFLINE LOCAL SAVES
+FunctionIT saves your progress, unlocked levels, coins, owned weapons, upgrades,
+custom functions, hero skin, high scores, and settings locally on your device in:
+  %APPDATA%\FunctionIT\save.json
+
+No account, login, or internet connection is required to play offline.
+
+3. RESTRICTIONS
+Do not redistribute modified installers pretending to be official builds or
+remove copyright notices from the software.
+
+4. WARRANTY
+This software is provided "as is" without warranty of any kind.

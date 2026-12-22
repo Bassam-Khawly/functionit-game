@@ -1,0 +1,67 @@
+{
+  "appId": "com.functionit.game",
+  "productName": "FunctionIT",
+  "copyright": "Copyright © 2026 FunctionIT",
+  "asar": true,
+  "compression": "maximum",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "desktop/**/*",
+    "package.json",
+    "!dist/trailer.html",
+    "!dist/downloads/**",
+    "!dist/assets/*/**",
+    "!**/*.map",
+    "!**/.DS_Store"
+  ],
+  "win": {
+    "icon": "installer/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        "target": "portable",
+        "arch": ["x64"]
+      }
+    ],
+    "artifactName": "${productName}-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": "always",
+    "createStartMenuShortcut": true,
+    "menuCategory": "FunctionIT",
+    "shortcutName": "FunctionIT",
+    "runAfterFinish": true,
+    "deleteAppDataOnUninstall": false,
+    "license": "installer/LICENSE.txt",
+    "installerIcon": "installer/icon.ico",
+    "uninstallerIcon": "installer/icon.ico",
+    "installerHeaderIcon": "installer/icon.ico",
+    "installerSidebar": "installer/installerSidebar.bmp",
+    "installerHeader": "installer/installerHeader.bmp",
+    "include": "installer/installer.nsh",
+    "artifactName": "${productName}-Setup-${version}.${ext}"
+  },
+  "portable": {
+    "artifactName": "${productName}-Portable-${version}.${ext}"
+  },
+  "mac": {
+    "category": "public.app-category.games",
+    "target": ["dmg"],
+    "artifactName": "${productName}-${version}-${arch}.${ext}"
+  },
+  "linux": {
+    "category": "Game",
+    "target": ["AppImage"],
+    "artifactName": "${productName}-${version}-${arch}.${ext}"
+  }
+}
